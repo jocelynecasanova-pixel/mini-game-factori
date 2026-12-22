@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniGame Factory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M11 8l14 8-14 8z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#08090f radial-gradient(ellipse at 50% -10%,#24246b,transparent 60%) no-repeat;color:#eef0ff;font-family:system-ui,sans-serif;line-height:1.5;min-height:100vh}
+header,main,footer{max-width:960px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+a{color:inherit;text-decoration:none}
+.logo{display:flex;gap:8px;align-items:center;font-weight:800;font-size:1.2rem}.logo img{width:32px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:8px 11px;border-radius:99px}
+nav a.on,nav a:hover{background:#232546;box-shadow:0 0 14px #6c5cff88}
+h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1.05;letter-spacing:-.02em}
+h2{margin:30px 0 12px}
+.hero{padding:40px 24px;border-radius:24px;background:linear-gradient(120deg,#1537a8,#5b21b6);box-shadow:0 0 40px #5b21b666}
+.hero p{margin:12px 0 20px;max-width:45ch}
+.btn{display:inline-block;border:0;border-radius:99px;padding:12px 22px;font:700 1rem system-ui;color:#fff;background:linear-gradient(90deg,#2563ff,#8b3dff);box-shadow:0 0 18px #6c5cffaa;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.card{display:block;background:#151724;border:1px solid #2b2e4a;border-radius:18px;padding:18px;transition:.2s}
+.card:hover{border-color:#6c5cff;box-shadow:0 0 22px #6c5cff77}
+.card i{font-style:normal;font-size:2.6rem;display:block}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #2b2e4a;text-align:left}
+input{padding:12px;border-radius:12px;border:1px solid #6c5cff;background:#151724;color:#fff;font-size:16px;margin:0 8px 8px 0}
+footer{color:#9a9dbd;font-size:.85rem;margin-top:30px}
+.game{max-width:min(400px,48vh);margin:auto;text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+.stage{position:relative}
+canvas{display:block;width:100%;border-radius:16px;border:2px solid #6c5cff}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#08090fd9;border-radius:16px;padding:16px}
+.over[hidden]{display:none}
+.pad{display:flex;gap:12px;margin-top:10px}.pad .btn{flex:1;font-size:1.6rem;touch-action:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.game{-webkit-touch-callout:none}.hud span{flex:1;background:#151724;border:1px solid #2b2e4a;border-radius:12px;padding:3px;font-size:.75rem;color:#9a9dbd}.hud b{display:block;font-size:1.1rem;color:#fff}.hud .btn{padding:12px 16px}.over h2{margin:0;font-size:2rem}dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:10px 0;font-size:.85rem}dt{color:#9a9dbd}.tags{display:flex;gap:6px;margin-top:8px}.tags span{font-size:.75rem;padding:2px 10px;border-radius:99px;background:#232546}.gold{color:#ffd23f}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chips button{border:1px solid #2b2e4a;background:#151724;color:#fff;border-radius:99px;padding:9px 14px;font:inherit;cursor:pointer}.chips button.on{background:#5b3df5}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{display:flex;flex-direction:column;align-items:flex-start;padding:12px}.card[hidden]{display:none}.card h3{font-size:1.05rem}.tags{flex-wrap:wrap}.card .btn{margin-top:auto;align-self:stretch;text-align:center;padding:9px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:699px){.card p,.card dt:first-of-type,.card dd:first-of-type{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#accueil"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M11 8l14 8-14 8z' fill='%23fff'/%3E%3C/svg%3E" alt="">MiniGame Factory</a>
+  <nav><a href="#accueil">Accueil</a><a href="#jeux">Jeux</a><a href="#classement">Classement</a><a href="#profil">Profil</a></nav>
+</header>
+<main id="app"><noscript>Active JavaScript pour jouer.</noscript></main>
+<footer>MiniGame Factory, des jeux gratuits dans ton navigateur. Tes scores restent sur cet appareil.</footer>
+<script>
+// Cœur du site : sauvegarde, pages et liste des jeux
+const MGF = {
+  games: [],
+  register(game) { this.games.push(game); },
+
+  data() {
+    try { return JSON.parse(localStorage.getItem('mgf')) || { player: '', scores: [] }; }
+    catch { return { player: '', scores: [] }; }
+  },
+  save(d) { try { localStorage.setItem('mgf', JSON.stringify(d)); } catch {} },
+  name() { return this.data().player || 'Invité'; },
+  addScore(game, score) {
+    const d = this.data();
+    d.scores.push({ p: this.name(), g: game, s: score, d: new Date().toLocaleDateString('fr-FR') });
+    // On garde les 100 derniers, sans jamais perdre les records
+    const seen = new Set();
+    const top = [...d.scores].sort((a, b) => b.s - a.s).filter(x => !seen.has(x.p + x.g) && seen.add(x.p + x.g));
+    d.scores = d.scores.filter((x, i) => i >= d.scores.length - 100 || top.includes(x));
+    this.save(d);
+  },
+  best(game, player) {
+    return Math.max(0, ...this.data().scores.filter(x => x.g === game && (!player || x.p === player)).map(x => x.s));
+  },
+
+  // Meilleur score de chaque joueur pour chaque jeu
+  ranking() {
+    const seen = new Set();
+    const rows = this.data().scores.sort((a, b) => b.s - a.s)
+      .filter(x => !seen.has(x.p + x.g) && seen.add(x.p + x.g)).slice(0, 10);
+    if (!rows.length) return '<p>Aucun score pour l’instant. <a class="btn" href="#jeu-racing">Faire le premier</a></p>';
+    return '<table><tr><th>Rang</th><th>Pseudo</th><th>Jeu</th><th>Record</th></tr>' + rows.map((x, i) =>
+      `<tr><td>${i + 1}</td><td>${x.p}</td><td>${this.games.find(g => g.id === x.g)?.name || x.g}</td><td>${x.s}</td></tr>`).join('') + '</table>';
+  },
+
+  route() {
+    this.stop?.(); this.stop = null; // arrête le jeu en cours
+    const app = document.getElementById('app');
+    const page = location.hash.slice(1) || 'accueil';
+    const game = this.games.find(g => 'jeu-' + g.id === page);
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + page));
+    scrollTo(0, 0);
+
+    if (game) {
+      this.stop = game.start(app);
+    } else if (page === 'jeux') {
+      this.library(app);
+    } else if (page === 'classement') {
+      app.innerHTML = '<h1>Classement</h1><h2>Records de cet appareil</h2>' + this.ranking();
+    } else if (page === 'profil') {
+      this.profile(app);
+    } else {
+      app.innerHTML = `<section class="hero"><h1>Bienvenue, ${this.name()}</h1><p>Prends le volant, évite le trafic et bats ton record.</p><a class="btn" href="#jeu-racing">Jouer à Mini Racing</a></section>
+        <h2>Jeux populaires</h2>${this.cards(this.games.slice(0, 2))}
+        <h2>Nouveautés</h2>${this.cards(this.games.slice(2))}
+        <h2>Meilleurs scores</h2>${this.ranking()}`;
+    }
+  },
+
+  profile(app) {
+    const d = this.data();
+    if (!d.player) {
+      app.innerHTML = '<h1>Profil</h1><p>Choisis un pseudo. N’utilise pas ton vrai nom.</p><br><input id="pseudo" maxlength="15" placeholder="Pseudo" aria-label="Pseudo"><button class="btn" id="ok">Créer mon profil</button>';
+      app.querySelector('#ok').onclick = () => {
+        const p = app.querySelector('#pseudo').value.replace(/[^\p{L}\p{N}_ -]/gu, '').trim();
+        if (!p || p === 'Invité') return app.querySelector('#pseudo').focus();
+        d.player = p; this.save(d); this.route();
+      };
+      return;
+    }
+    const mine = d.scores.filter(x => x.p === d.player).reverse().slice(0, 15);
+    app.innerHTML = `<h1>${d.player}</h1><h2>Records</h2><p>${this.games.map(g => g.name + ' : ' + this.best(g.id, d.player)).join('<br>')}</p><h2>Historique</h2>` +
+      (mine.length ? '<table>' + mine.map(x => `<tr><td>${x.d}</td><td>${this.games.find(g => g.id === x.g)?.name}</td><td>${x.s} points</td></tr>`).join('') + '</table>' : '<p>Aucune partie jouée.</p>') +
+      '<br><button class="btn" id="out">Se déconnecter</button>';
+    app.querySelector('#out').onclick = () => { d.player = ''; this.save(d); this.route(); };
+  }
+};
+addEventListener('hashchange', () => MGF.route());
+
+/* ===== Outils de dessin ===== */
+const box = (c, x, y, w, h, r, col) => {
+  r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+  c.fillStyle = col; c.fill();
+};
+const dot = (c, x, y, r, col) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = col; c.fill(); };
+const sky = (c, a, b) => { const g = c.createLinearGradient(0, 0, 0, 500); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, 300, 500); };
+const text = (c, s, x, y, size, col = '#fff') => { c.font = 'bold ' + size + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
+const hearts = (c, n) => text(c, '♥'.repeat(n), 42, 20, 20, '#ff4d6d');
+
+/* ===== Moteur commun : écrans, niveaux, effets, commandes ===== */
+MGF.arcade = function (app, id, title, help, pad, make) {
+  app.innerHTML = `<div class="game"><div class="bar hud"><span>Score<b id="s">0</b></span><span>Niveau<b id="n">1</b></span><span>Record<b id="r">${this.best(id)}</b></span><button class="btn" id="p" aria-label="Pause">II</button></div>
+    <div class="stage"><canvas width="600" height="1000"></canvas><div class="over"><h2 id="t">${title}</h2><p id="m">${help}</p><p class="gold">Objectifs en points<br>★ ${INFO[id].goals[0]}, ★★ ${INFO[id].goals[1]}, ★★★ ${INFO[id].goals[2]}</p><button class="btn" id="go">Démarrer</button><a href="#jeux">Retour aux jeux</a></div></div>
+    <div class="pad">${pad.map(([label, k]) => `<button class="btn" data-k="${k}">${label}</button>`).join('')}</div></div>`;
+  const $ = q => app.querySelector(q), cv = $('canvas'), c = cv.getContext('2d'), held = new Set();
+  let state = 'start', last = null, raf, parts = [], shake = 0, banner = 0, level = 1;
+  const game = make({
+    fx(x, y, col) { for (let i = 0; i < 16; i++) parts.push({ x, y, vx: Math.random() * 240 - 120, vy: Math.random() * 240 - 120, life: .6, col }); },
+    shake() { shake = .3; }
+  });
+  const show = (t, m, b) => { $('#t').textContent = t; $('#m').textContent = m; $('#go').textContent = b; $('.over').hidden = false; };
+  const pause = () => { if (state === 'play') { state = 'pause'; held.clear(); show('Pause', 'La partie t’attend.', 'Reprendre'); } };
+  const play = () => {
+    if (state !== 'pause') { game.reset(); parts = []; level = 1; $('#n').textContent = 1; banner = 1.4; }
+    state = 'play'; $('.over').hidden = true; document.activeElement?.blur();
+  };
+  const down = k => { held.add(k); if (state === 'play') game.press?.(k); };
+  const names = { arrowleft: 'left', a: 'left', q: 'left', arrowright: 'right', d: 'right', arrowup: 'jump', ' ': 'jump' };
+  const kd = e => {
+    const k = e.key.toLowerCase();
+    if (k === 'p' || k === 'escape') return state === 'pause' ? play() : pause();
+    if (names[k] && state === 'play') { e.preventDefault(); if (!e.repeat) down(names[k]); }
+  };
+  const ku = e => held.delete(names[e.key.toLowerCase()]);
+  const hide = () => { if (document.hidden) pause(); };
+  app.querySelectorAll('[data-k]').forEach(b => {
+    b.onpointerdown = () => down(b.dataset.k);
+    b.onpointerup = b.onpointercancel = b.onpointerleave = () => held.delete(b.dataset.k);
+  });
+  cv.onpointerdown = e => {
+    if (state !== 'play') return;
+    const r = cv.getBoundingClientRect();
+    game.tap?.((e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 500 / r.height);
+  };
+  $('#go').onclick = play; $('#p').onclick = pause;
+  addEventListener('keydown', kd); addEventListener('keyup', ku); document.addEventListener('visibilitychange', hide);
+  game.reset();
+  const loop = now => {
+    const dt = last === null ? 0 : Math.min(.05, (now - last) / 1000); last = now;
+    if (state === 'play') {
+      const end = game.tick(dt, held);
+      $('#s').textContent = game.score();
+      if (game.level() > level) { level = game.level(); $('#n').textContent = level; banner = 1.4; }
+      banner -= dt;
+      if (end) {
+        state = 'over';
+        const s = game.score(), record = s > this.best(id);
+        this.addScore(id, s); $('#r').textContent = this.best(id);
+        const goal = INFO[id].goals.find(g => s < g);
+        show(record ? 'Nouveau record !' : end, 'Score : ' + s + ', niveau ' + level + '. ' + this.stars(id, s) + (goal ? ' Prochain objectif : ' + goal : ' Tous les objectifs sont atteints !'), 'Rejouer');
+      }
+    }
+    if (state !== 'pause') {
+      shake -= dt;
+      parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+      parts = parts.filter(p => p.life > 0);
+    }
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    if (shake > 0) c.translate(Math.random() * 8 - 4, Math.random() * 8 - 4);
+    game.draw(c);
+    parts.forEach(p => dot(c, p.x, p.y, p.life * 6, p.col));
+    if (state === 'play' && banner > 0) text(c, 'Niveau ' + level, 150, 150, 34);
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  return () => { cancelAnimationFrame(raf); removeEventListener('keydown', kd); removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', hide); };
+};
+
+/* ===== 1. Mini Racing ===== */
+MGF.register({ id: 'racing', name: 'Mini Racing', icon: '🏎️', desc: 'Course de nuit sur trois voies, avec des pièces.', start(app) {
+  return MGF.arcade(app, 'racing', 'Mini Racing', 'Change de voie avec ◀ ▶ (flèches ou A/D). Évite les voitures, ramasse les pièces.', [['◀', 'left'], ['▶', 'right']], api => {
+    let lane, x, cars, coins, gap, dist, t, bonus;
+    const mid = l => 70 + l * 80;
+    const car = (c, cx, y, col) => {
+      for (const dx of [-24, 17]) for (const dy of [10, 52]) box(c, cx + dx, y + dy, 7, 20, 3, '#05060a');
+      box(c, cx - 20, y, 40, 80, 13, col); box(c, cx - 14, y + 18, 28, 18, 6, '#bfe4ff'); box(c, cx - 14, y + 39, 28, 18, 4, '#0004'); box(c, cx - 13, y + 60, 26, 8, 4, '#9fd0ff');
+      for (const s of [-12, 12]) { dot(c, cx + s, y + 4, 3, '#fff6b0'); box(c, cx + s - 4, y + 74, 8, 4, 2, '#ff2247'); }
+    };
+    return {
+      reset() { lane = 1; x = mid(1); cars = []; coins = []; gap = dist = t = bonus = 0; },
+      score: () => Math.floor(t * 10) + bonus,
+      level: () => 1 + Math.floor(t / 20),
+      press(k) { lane = Math.max(0, Math.min(2, lane + (k === 'left' ? -1 : k === 'right' ? 1 : 0))); },
+      tick(dt) {
+        t += dt;
+        const speed = Math.min(700, 280 + t * 10);
+        dist += speed * dt; x += (mid(lane) - x) * Math.min(1, dt * 16);
+        if ((gap -= speed * dt) <= 0) {
+          const free = Math.floor(Math.random() * 3), others = [0, 1, 2].filter(l => l !== free);
+          if (Math.random() > Math.min(.6, t / 60)) others.pop();
+          others.forEach(l => cars.push({ x: mid(l), y: -90, col: ['#ff4d6d', '#ff9f1c', '#b45cff', '#2dd4bf'][Math.floor(Math.random() * 4)] }));
+          coins.push({ x: mid(free), y: -50 });
+          gap = 180 + speed * .45;
+        }
+        [...cars, ...coins].forEach(o => o.y += speed * dt);
+        coins = coins.filter(o => {
+          if (Math.abs(o.x - x) < 30 && o.y > 395 && o.y < 480) { bonus += 50; api.fx(o.x, o.y, '#ffd23f'); return false; }
+          return o.y < 520;
+        });
+        cars = cars.filter(o => o.y < 500);
+        if (cars.some(o => Math.abs(o.x - x) < 40 && o.y + 76 > 400 && o.y < 476)) { api.fx(x, 420, '#ff9f1c'); api.shake(); return 'Collision !'; }
+      },
+      draw(c) {
+        sky(c, '#071f24', '#0d2b2a');
+        for (let y = dist % 100 - 100; y < 500; y += 100) { dot(c, 14, y, 12, '#1f7a5c'); dot(c, 286, y + 50, 12, '#1f7a5c'); }
+        c.fillStyle = '#1a1c2e'; c.fillRect(30, 0, 240, 500);
+        c.fillStyle = '#33e1ff'; c.fillRect(30, 0, 4, 500); c.fillStyle = '#b45cff'; c.fillRect(266, 0, 4, 500);
+        for (let y = dist % 80 - 80; y < 500; y += 80) for (const lx of [108, 188]) box(c, lx, y, 4, 40, 2, '#dcd8ff');
+        coins.forEach(o => { dot(c, o.x, o.y, 11, '#ffd23f'); text(c, '€', o.x, o.y, 13, '#7a5200'); });
+        cars.forEach(o => car(c, o.x, o.y, o.col));
+        car(c, x, 400, '#2f7bff');
+      }
+    };
+  });
+} });
+
+/* ===== 2. Space Attack ===== */
+MGF.register({ id: 'space', name: 'Space Attack', icon: '🚀', desc: 'Défends la galaxie avec trois vies.', start(app) {
+  return MGF.arcade(app, 'space', 'Space Attack', 'Maintiens ◀ ▶ pour bouger, le tir est automatique. Les aliens orange demandent deux tirs.', [['◀', 'left'], ['▶', 'right']], api => {
+    let x, foes, shots, wait, cool, t, pts, lives;
+    const stars = Array.from({ length: 70 }, (_, i) => ({ x: Math.random() * 300, y: Math.random() * 500, z: 1 + i % 3 }));
+    return {
+      reset() { x = 150; foes = []; shots = []; wait = cool = t = pts = 0; lives = 3; },
+      score: () => pts,
+      level: () => 1 + Math.floor(t / 25),
+      tick(dt, held) {
+        t += dt;
+        stars.forEach(s => s.y = (s.y + s.z * 25 * dt) % 500);
+        x = Math.max(22, Math.min(278, x + (held.has('right') - held.has('left')) * 260 * dt));
+        if ((cool -= dt) <= 0) { shots.push({ x, y: 430 }); cool = .28; }
+        if ((wait -= dt) <= 0) { foes.push({ x: 22 + Math.random() * 256, y: -20, hp: t > 25 && Math.random() < .25 ? 2 : 1 }); wait = Math.max(.5, 1.2 - t / 80); }
+        shots.forEach(s => s.y -= 480 * dt);
+        foes.forEach(f => f.y += Math.min(180, 55 + t * 1.4) * dt);
+        for (const f of foes) for (const s of shots)
+          if (f.hp && !s.hit && Math.abs(f.x - s.x) < 22 && Math.abs(f.y - s.y) < 20) { s.hit = true; if (!--f.hp) { pts += 10; api.fx(f.x, f.y, '#b45cff'); } }
+        shots = shots.filter(s => !s.hit && s.y > 0);
+        foes = foes.filter(f => {
+          if (f.hp && f.y > 440) { lives--; api.fx(f.x, f.y, '#ff4d6d'); api.shake(); return false; }
+          return f.hp;
+        });
+        if (lives <= 0) return 'Envahi !';
+      },
+      draw(c) {
+        sky(c, '#04051a', '#1b1150');
+        stars.forEach(s => dot(c, s.x, s.y, s.z * .6, '#ffffff99'));
+        shots.forEach(s => { box(c, s.x - 4, s.y - 2, 8, 18, 4, '#33e1ff55'); box(c, s.x - 2, s.y, 4, 14, 2, '#d9fbff'); });
+        foes.forEach(f => {
+          const col = f.hp > 1 ? '#ff9f1c' : '#b45cff';
+          box(c, f.x - 21, f.y - 1, 42, 11, 5, col); dot(c, f.x, f.y - 2, 14, col);
+          for (const s of [-6, 6]) { dot(c, f.x + s, f.y - 3, 4, '#fff'); dot(c, f.x + s, f.y - 2, 2, '#000'); }
+        });
+        dot(c, x, 481, 5 + Math.random() * 4, '#ff9f1c');
+        box(c, x - 24, 462, 48, 14, 6, '#6c5cff'); box(c, x - 10, 434, 20, 46, 10, '#2f7bff'); dot(c, x, 450, 5, '#bfe4ff');
+        hearts(c, lives);
+      }
+    };
+  });
+} });
+
+/* ===== 3. Run Challenge ===== */
+MGF.register({ id: 'run', name: 'Run Challenge', icon: '🏃', desc: 'Cours au coucher du soleil et attrape les étoiles.', start(app) {
+  return MGF.arcade(app, 'run', 'Run Challenge', 'Touche l’écran, le bouton ou Espace pour sauter. Tu as trois vies.', [['Sauter', 'jump']], api => {
+    let y, v, obs, gems, wait, t, dist, bonus, lives, safe;
+    const jump = () => { if (y === 0) v = 520; };
+    return {
+      reset() { y = v = t = dist = bonus = safe = 0; obs = []; gems = []; wait = 1; lives = 3; },
+      score: () => Math.floor(t * 10) + bonus,
+      level: () => 1 + Math.floor(t / 20),
+      press(k) { if (k === 'jump') jump(); },
+      tap: jump,
+      tick(dt) {
+        const speed = Math.min(420, 180 + t * 4);
+        t += dt; safe -= dt; dist += speed * dt;
+        v -= 1500 * dt; y = Math.max(0, y + v * dt); if (y === 0) v = 0;
+        if ((wait -= dt) <= 0) {
+          obs.push({ x: 320, h: 28 + Math.random() * 16 });
+          wait = 1.1 + Math.random() * .7;
+          gems.push({ x: 320 + speed * .5, y: 320 });
+        }
+        [...obs, ...gems].forEach(o => o.x -= speed * dt);
+        obs = obs.filter(o => o.x > -30);
+        gems = gems.filter(g => {
+          if (Math.abs(g.x - 60) < 22 && Math.abs(400 - y - 30 - g.y) < 34) { bonus += 25; api.fx(g.x, g.y, '#ffd23f'); return false; }
+          return g.x > -20;
+        });
+        if (safe <= 0 && obs.some(o => Math.abs(o.x - 60) < 20 && y < o.h - 6)) { lives--; safe = 1.2; api.fx(60, 370, '#ff4d6d'); api.shake(); }
+        if (lives <= 0) return 'Épuisé !';
+      },
+      draw(c) {
+        sky(c, '#24185c', '#ff7a59');
+        dot(c, 225, 290, 42, '#ffd27a');
+        for (const [k, w, h, col] of [[.1, 160, 150, '#5a3b8c'], [.25, 110, 90, '#3a2668']])
+          for (let mx = -(dist * k % w); mx < 300 + w; mx += w) { c.beginPath(); c.moveTo(mx - w * .7, 400); c.lineTo(mx, 400 - h); c.lineTo(mx + w * .7, 400); c.fillStyle = col; c.fill(); }
+        c.fillStyle = '#1b1436'; c.fillRect(0, 400, 300, 100);
+        for (let gx = -(dist % 60); gx < 300; gx += 60) box(c, gx, 425, 30, 5, 2, '#6c5cff');
+        obs.forEach(o => { box(c, o.x - 6, 400 - o.h, 12, o.h, 6, '#34d399'); box(c, o.x - 15, 400 - o.h * .7, 30, 7, 3, '#34d399'); });
+        gems.forEach(g => text(c, '★', g.x, g.y, 26, '#ffd23f'));
+        if (safe <= 0 || Math.floor(safe * 10) % 2) {
+          const f = 400 - y, s = y ? 8 : Math.sin(dist / 18) * 13;
+          c.strokeStyle = '#fff'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath();
+          c.moveTo(60 - s, f - 2); c.lineTo(60, f - 20); c.lineTo(60 + s, f - 2); c.moveTo(60, f - 20); c.lineTo(64, f - 40);
+          c.moveTo(62 - s, f - 26); c.lineTo(63, f - 36); c.lineTo(62 + s, f - 26); c.stroke();
+          dot(c, 66, f - 49, 9, '#ffd9b3');
+        }
+        hearts(c, lives);
+      }
+    };
+  });
+} });
+
+/* ===== 4. Puzzle Master ===== */
+MGF.register({ id: 'puzzle', name: 'Puzzle Master', icon: '🧩', desc: 'Trois niveaux de paires à retrouver.', start(app) {
+  return MGF.arcade(app, 'puzzle', 'Puzzle Master', 'Touche deux cartes pour former des paires. Trois niveaux, une erreur coûte 10 points.', [], api => {
+    let lvl, cols, cards, open, delay, next, pts;
+    const deal = () => {
+      cols = lvl + 1;
+      const icons = ['🐶', '🐱', '🦊', '🐸', '🐼', '🦁', '🐙', '🦄'].slice(0, cols * 2);
+      cards = [...icons, ...icons].sort(() => Math.random() - .5).map(v => ({ v, a: 0 }));
+      open = []; delay = next = 0;
+    };
+    return {
+      reset() { lvl = 1; pts = 0; deal(); },
+      score: () => pts,
+      level: () => lvl,
+      tap(x, y) {
+        const card = cards[Math.floor(y / 125) * cols + Math.floor(x / (300 / cols))];
+        if (!card || card.done || open.includes(card) || open.length > 1) return;
+        open.push(card);
+        if (open.length < 2) return;
+        if (open[0].v === card.v) {
+          open.forEach(o => o.done = true); open = []; pts += 100; api.fx(x, y, '#34d399');
+          if (cards.every(o => o.done)) next = 1;
+        } else { delay = .8; pts = Math.max(0, pts - 10); }
+      },
+      tick(dt) {
+        cards.forEach(o => o.a += ((o.done || open.includes(o) ? 1 : 0) - o.a) * Math.min(1, dt * 12));
+        if (delay > 0 && (delay -= dt) <= 0) open = [];
+        if (next > 0 && (next -= dt) <= 0) { if (lvl === 3) return 'Gagné !'; lvl++; deal(); }
+      },
+      draw(c) {
+        sky(c, '#141038', '#2a1b5e');
+        const w = 300 / cols;
+        cards.forEach((o, i) => {
+          const cx = (i % cols + .5) * w, y = Math.floor(i / cols) * 125 + 4, up = o.a > .5;
+          const sw = (w - 8) * Math.max(.06, Math.abs(2 * o.a - 1));
+          box(c, cx - sw / 2, y, sw, 117, 12, o.done ? '#34d399' : '#8b7bff');
+          box(c, cx - sw / 2 + 2, y + 2, Math.max(1, sw - 4), 113, 10, up ? (o.done ? '#123f38' : '#e9e7ff') : '#4a2fc4');
+          if (sw > 30) text(c, up ? o.v : '✦', cx, y + 59, up ? 38 : 28, up ? '#fff' : '#cfc8ff');
+        });
+      }
+    };
+  });
+} });
+
+/* ===== Organisation : catégories, difficulté, objectifs ===== */
+const INFO = {
+  racing: { cat: 'Course', diff: 'Moyen', ctrl: '◀ ▶ ou flèches', goals: [500, 1500, 3000] },
+  space:  { cat: 'Action', diff: 'Moyen', ctrl: '◀ ▶ ou flèches', goals: [150, 400, 800] },
+  run:    { cat: 'Course', diff: 'Facile', ctrl: 'Toucher ou Espace', goals: [300, 700, 1400] },
+  puzzle: { cat: 'Réflexion', diff: 'Facile', ctrl: 'Toucher les cartes', goals: [800, 1400, 1700] }
+};
+MGF.stars = function (id, s = this.best(id)) {
+  const n = INFO[id].goals.filter(g => s >= g).length;
+  return '★'.repeat(n) + '☆'.repeat(3 - n);
+};
+MGF.cards = function (list) {
+  return '<div class="grid">' + list.map(g => {
+    const i = INFO[g.id];
+    return `<a class="card" data-cat="${i.cat}" href="#jeu-${g.id}"><i>${g.icon}</i><h3>${g.name}</h3><p>${g.desc}</p>
+      <div class="tags"><span>${i.cat}</span><span>${i.diff}</span></div>
+      <dl><dt>Commandes</dt><dd>${i.ctrl}</dd><dt>Record</dt><dd>${this.best(g.id)}</dd><dt>Étoiles</dt><dd class="gold">${this.stars(g.id)}</dd></dl>
+      <span class="btn">Jouer</span></a>`;
+  }).join('') + '</div>';
+};
+MGF.library = function (app) {
+  const cats = [...new Set(this.games.map(g => INFO[g.id].cat))];
+  const total = this.games.reduce((n, g) => n + this.stars(g.id).split('★').length - 1, 0);
+  app.innerHTML = `<h1>Jeux</h1><p>Étoiles gagnées : ${total} sur ${this.games.length * 3}</p>
+    <div class="chips">${['Tous', ...cats].map((c, i) => `<button class="${i ? '' : 'on'}">${c}</button>`).join('')}</div><br>` + this.cards(this.games);
+  app.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
+    app.querySelectorAll('.chips button').forEach(o => o.classList.toggle('on', o === b));
+    app.querySelectorAll('.card').forEach(s => s.hidden = b.textContent !== 'Tous' && s.dataset.cat !== b.textContent);
+  });
+};
+
+MGF.route();
+</script>
+</body>
+</html>
